@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Margin | Plain English for Chrome</title>
+  <meta name="description" content="Read documentation in plain English. Try a definition, download Margin for Chrome and follow the illustrated setup guide.">
+  <link rel="icon" href="margin.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="margin.png" width="36" height="36" alt="">Margin</a>
+  <nav><a href="#install">Install guide</a><a href="https://github.com/saiyam-jain-dev/margin-gloss">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+  <section class="hero wrap">
+    <div class="intro">
+      <h1>Plain English,<br>right on <em>the page.</em></h1>
+      <p>Double-click a word to see what it means. Select some code or summarize a whole page without losing your place.</p>
+      <a id="download" href="https://github.com/saiyam-jain-dev/margin-gloss/releases/download/v1.2.0/Margin-1.2.0.zip">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Download for Chrome
+      </a>
+      <div class="meta">Free ZIP · <span id="version">v1.2.0</span> · <a href="#install">Manual setup</a></div>
+      <p id="mobile">Install Margin on a computer using desktop Chrome.</p>
+    </div>
+    <div class="demo" aria-label="Interactive definition example">
+      <div class="sheet">
+        <h2>Retrying a request</h2>
+        <p>Use an <button class="term" aria-pressed="true">idempotent</button> operation when the client needs to retry a request.</p>
+        <div id="note" aria-live="polite">
+          <h3>idempotent</h3>
+          <p>Repeating the same operation leaves the same result as doing it once. Setting a volume to 5 is idempotent. Raising it by 5 is not.</p>
+        </div>
+        <p>Check the <button class="term" aria-pressed="false">cache</button> first. A local copy can reduce <button class="term" aria-pressed="false">latency</button> and save a trip to the server.</p>
+      </div>
+      <div class="caption">Try it here. Click an underlined word.</div>
+    </div>
+  </section>
+  <section id="install">
+    <div class="wrap">
+      <h2>Install Margin in Chrome</h2>
+      <p id="progress" role="status">Margin isn’t in the Chrome Web Store yet. You can install it from the ZIP.</p>
+      <div class="guide">
+        <div class="steps">
+          <details name="guide" open>
+            <summary><span>1</span>Unzip the download</summary>
+            <p>On Windows, right-click the ZIP and choose <strong>Extract All</strong>. On a Mac, double-click it. Keep the extracted folder somewhere permanent, like Documents.</p>
+            <p><a href="#download">Back to download</a></p>
+          </details>
+          <details name="guide">
+            <summary><span>2</span>Open Chrome’s extensions</summary>
+            <p>Copy this address, paste it into a new Chrome tab and press Enter.</p>
+            <div class="address"><code>chrome://extensions</code><button id="copy">Copy</button></div>
+            <p>Turn on <strong>Developer mode</strong> at the top right.</p>
+          </details>
+          <details name="guide">
+            <summary><span>3</span>Load the folder</summary>
+            <p>Click <strong>Load unpacked</strong> near the top left. Choose the extracted folder containing <code>manifest.json</code>. Chrome will add Margin to your extensions.</p>
+          </details>
+          <details name="guide">
+            <summary><span>4</span>Try your first word</summary>
+            <p>Open the puzzle menu in Chrome and pin Margin. On a web page, click Margin and turn on <strong>Use on this page</strong>.</p>
+            <p>Double-click the word <strong>idempotent</strong> in this sentence and choose <strong>Define</strong>. Reload this page if you had it open during installation.</p>
+          </details>
+        </div>
+        <div class="figure">
+          <div class="files">
+            <svg width="84" height="70" viewBox="0 0 84 70" aria-hidden="true"><path fill="#155740" d="M2 12q0-6 6-6h22l9 9h36q6 0 6 6v37H2z"/><path fill="#fff" d="M12 21h59v32H12z"/><path fill="#f6c867" d="M2 28h80v30q0 6-6 6H8q-6 0-6-6z"/></svg>
+            <div>Margin</div>
+            <code>manifest.json</code>
+            <code>popup.html</code>
+            <span>and the other extension files</span>
+          </div>
+          <img hidden src="chrome.png" alt="Chrome's extensions screen with Developer mode on and Load unpacked at the top left">
+          <img hidden src="popup.png" alt="Margin toolbar with Use on this page switched on">
+          <p id="caption">Choose the folder that contains manifest.json</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap more">
+    <h2>Reading with Margin</h2>
+    <details><summary>Do I need an OpenRouter key?</summary><p>You can look up 46 common terms offline. For other words, code explanations and page summaries, <a href="https://openrouter.ai/settings/keys">get an OpenRouter key</a>. Open Margin, choose <strong>Set up OpenRouter</strong>, paste your key and click <strong>Save settings</strong>. Margin starts with a free NVIDIA model. Usage limits apply.</p></details>
+    <details><summary>What gets sent off my computer?</summary><p>Online lookups send your selection to OpenRouter and the model provider. <strong>Summarize this page</strong> sends readable page text. The free NVIDIA model logs requests, so skip private content. Your word history stays in your Chrome profile.</p></details>
+    <details><summary>Will it appear every time I copy code?</summary><p>Margin starts off. Turn it on for a page when you need it. Copying dismisses the button, and navigating away turns it off. You can summarize a page without turning on the switch.</p></details>
+    <details><summary>How do I update it?</summary><p>Download the new ZIP and extract its contents into the same folder, replacing the old files. Open <code>chrome://extensions</code> and click Reload on Margin. Keep the extension installed to preserve your history.</p></details>
+  </section>
+</main>
+<footer class="wrap"><span>Margin for Chrome</span><a href="https://github.com/saiyam-jain-dev/margin-gloss/releases">All releases ↗</a></footer>
+</body>
+</html>

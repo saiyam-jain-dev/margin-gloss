@@ -8,11 +8,11 @@ Grammarly and other writing tools charge for some features. Margin is free and o
 
 ## Install in Chrome
 
-Margin isn't on the Chrome Web Store yet.
+Margin isn't on the Chrome Web Store yet. [Try the demo and follow the illustrated setup guide](https://saiyam-jain-dev.github.io/margin-gloss/).
 
-1. [Download Margin](https://github.com/saiyam-jain-dev/margin-gloss/archive/refs/heads/main.zip) and unzip it.
+1. [Download Margin](https://saiyam-jain-dev.github.io/margin-gloss/#download) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the **extension** folder inside the download.
+3. Click **Load unpacked** and choose the unzipped folder containing **manifest.json**.
 4. Pin Margin to your toolbar.
 
 ## Add your OpenRouter key
