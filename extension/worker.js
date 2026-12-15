@@ -1,5 +1,6 @@
 import { explain } from './router.js';
 import { glossary } from './glossary.js';
+import { examples } from './examples.js';
 
 chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
@@ -20,6 +21,20 @@ chrome.runtime.onConnect.addListener(port => {
         result = { answer: glossary[word], local: true };
       } else {
         result = await explain(request, settings, signal);
+      }
+      if (word && result.answer && !controller.signal.aborted && !port.sender.tab.incognito) {
+        const [meaning, ...uses] = result.answer.split(/\s+(?:[-*]\s*)?example(?:\s*\d+)?\s*:\s*/i);
+        const entry = {
+          word: request.text, meaning: meaning.trim(),
+          examples: result.local ? examples[word] : uses.map(line => line.trim()).filter(Boolean),
+          time: Date.now()
+        };
+        // Store each word separately so concurrent lookups cannot overwrite other words.
+        try {
+          await chrome.storage.local.set({ ['word:' + word]: entry });
+        } catch {
+          result.answer += '\n\nCould not save this word. Check your Chrome storage.';
+        }
       }
       if (!controller.signal.aborted) port.postMessage(result);
     } catch {

@@ -5,12 +5,23 @@
   <title>Margin</title>
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.js"></script>
+  <script type="module" src="history.js"></script>
 </head>
 <body>
   <header>
     <img src="icons/48.png" width="28" height="28" alt="">
     <h1>Margin</h1>
+    <button id="history" type="button">Word history</button>
   </header>
+  <section id="words" hidden>
+    <input type="search" id="search" aria-label="Search words and meanings" placeholder="Search words and meanings" autocomplete="off">
+    <div id="entries"></div>
+    <div class="aside">
+      <span id="count" aria-live="polite"></span>
+      <button id="clear" hidden>Clear history</button>
+    </div>
+  </section>
+  <div id="home">
   <main>
     <button id="toggle" type="button" role="switch" aria-checked="false" aria-label="Use on this page" disabled>
       <span><strong>Use on this page</strong><small id="domain"></small></span>
@@ -35,5 +46,6 @@
       <p id="feedback" role="status"></p>
     </form>
   </details>
+  </div>
 </body>
 </html>

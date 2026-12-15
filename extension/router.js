@@ -1,7 +1,7 @@
 export const defaultModel = 'nvidia/nemotron-3.5-lightning:free';
 
 const instructions = {
-  Define: 'Give the meaning directly, without repeating the word as a heading. Include its computing sense if relevant. Add one short example. Keep it under 50 words.',
+  Define: 'Give the meaning directly in one short paragraph. Include its computing sense if relevant. Then give two short, different sentences using the exact word naturally. Start each sentence on a new line with "Example: ". Keep the whole reply under 70 words.',
   Explain: 'Explain the point of the passage in two or three short sentences. For code, explain what it does and what changes or comes out. For a phrase, give its meaning and a short example.',
   Summarize: 'Start with the main idea in one sentence. Then explain the most important details and any caveat in a short paragraph. For code, describe its purpose, inputs and effects. Keep it under 120 words.'
 };

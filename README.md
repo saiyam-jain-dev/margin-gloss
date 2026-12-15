@@ -27,13 +27,21 @@ To summarize the whole page, click outside any editor and press Ctrl+A or Cmd+A.
 
 Press Escape, click elsewhere or copy your selection to dismiss the button. Turn Margin off with the toolbar switch or **Turn off for this page** under an answer. Reloading or changing the URL turns it off. Other tabs stay off until you enable them.
 
+## Find a word again
+
+Open **Word history** in the toolbar popup, even when Margin is off. Search for a word or a phrase you remember from the definition or examples. Click a word to read it offline.
+
+Margin saves successful **Define** lookups in this Chrome profile. Looking up a word again updates its entry and moves it to the top. The glossary includes two example sentences per word. Margin asks OpenRouter for two examples, though the model can vary its reply.
+
+Use **Remove word** under an entry, or clear the search box and click **Clear history** twice to confirm deletion. Removing the API key keeps your words. Uninstalling the extension removes them.
+
 ## What leaves your browser
 
 Selecting text does not make a request. The [built-in glossary](extension/glossary.js) handles familiar terms locally, even with a key. For other selections, clicking the button sends the selected text and explanation instructions to OpenRouter and your chosen model provider. Margin does not add the page URL, title or surrounding text. For ambiguous words, select the sentence to give the model context.
 
 NVIDIA says it logs requests to the free endpoint. Avoid sending personal details, secrets or private source code. Check model answers against the original documentation before relying on them.
 
-Margin stores your key and model in local Chrome extension storage. The key is not encrypted by Margin. It stays out of page scripts and Chrome sync. Open **OpenRouter settings** and click **Remove key** to delete the saved key. Margin keeps no reading history.
+Margin stores your key, model and word history in local Chrome extension storage. Margin does not encrypt this storage. It stays out of page scripts and Chrome sync. Open **OpenRouter settings** and click **Remove key** to delete the saved key. Margin skips history for incognito lookups, explanations and summaries. It does not save page addresses.
 
 ## Compatibility
 

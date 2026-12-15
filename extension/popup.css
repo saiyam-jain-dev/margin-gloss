@@ -56,3 +56,17 @@ a { color: var(--green); text-underline-offset: 2px }
 [hidden], :empty#feedback { display: none }
 #feedback { margin-top: 8px }
 @media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none } }
+#history { margin-left: auto; color: var(--green); font-size: 13px; padding: 4px 0 }
+#history:hover, #words button:hover { text-decoration: underline }
+#search { margin: 16px 0 12px; font: inherit }
+#entries { max-height: 380px; overflow-y: auto; scrollbar-width: thin }
+#entries details { margin: 0; padding: 0 4px }
+#entries summary { height: auto; min-height: 44px; font: 18px/24px Georgia, serif; overflow-wrap: anywhere; color: var(--ink) }
+#entries summary:focus-visible { outline-offset: -2px }
+#entries [open] summary span:first-child { background: linear-gradient(transparent 70%, var(--mark) 70%) }
+#entries .chevron { flex: none }
+#entries p, blockquote { white-space: pre-line; overflow-wrap: anywhere }
+blockquote { border-left: 3px solid var(--mark); margin: 12px 0; padding-left: 12px }
+#words button { color: var(--mid); font: 12px/20px "Segoe UI", system-ui, sans-serif; padding: 4px 0 }
+#entries button { margin: 8px 0 }
+#words .aside { border-top: 1px solid var(--line); margin-top: 12px; padding: 8px 0 }

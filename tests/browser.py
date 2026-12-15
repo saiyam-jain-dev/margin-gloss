@@ -153,7 +153,7 @@ def run(context):
             assert answers
             print("LIVE", action, answers[0][:220].encode("ascii", errors="replace").decode())
         else:
-            wait_for("A short explanation.")
+            assert any(str(n).startswith("A short explanation.") for n in names())
             call = requests()[-1]
             assert call["url"] == "https://openrouter.ai/api/v1/chat/completions"
             assert call["body"]["messages"][1]["content"] == expected
@@ -226,6 +226,36 @@ def run(context):
     popup.locator("summary").click()
     popup.get_by_text("Remove key").click()
     expect(popup.get_by_text("Key removed.", exact=False)).to_be_visible()
+    open_toolbar()
+    expect(switch).not_to_be_checked()
+    popup.get_by_text("Word history", exact=True).click()
+    rows = popup.locator("#entries summary")
+    expect(rows).to_have_text(["idempotent", "threshold"])
+    rows.first.click()
+    expect(popup.locator("details[open] blockquote")).to_have_count(2)
+    expect(popup.locator("#entries")).to_contain_text("payment request")
+    if SHOTS:
+        popup.locator("body").screenshot(path=str(Path(SHOTS) / "history.png"))
+    search = popup.get_by_role("searchbox")
+    search.fill("REPeating")
+    expect(rows).to_have_text(["idempotent"])
+    search.fill("thresh")
+    expect(rows).to_have_text(["threshold"])
+    rows.first.click()
+    expect(popup.locator("details[open] blockquote")).to_have_count(2)
+    popup.get_by_text("Remove word").click()
+    expect(rows).to_have_count(0)
+    search.fill("")
+    expect(rows).to_have_text(["idempotent"])
+    popup.get_by_text("Clear history").click()
+    expect(rows).to_have_count(1)
+    popup.get_by_text("Delete all words?").click()
+    expect(rows).to_have_count(0)
+    popup.get_by_text("Back", exact=True).click()
+    expect(switch).not_to_be_checked()
+    if not LIVE:
+        assert len(requests()) == 4
+    print("PASS offline history, deduplication, examples, search, removal and clear")
     assert not errors, errors
     print("PASS inline off, route change, reload, toolbar off and key removal")
 
@@ -240,7 +270,10 @@ globalThis.calls = [];
 globalThis.statusCode = 200;
 globalThis.fetch = async (url, options) => {
   calls.push({url, body: JSON.parse(options.body)});
-  return Response.json({choices:[{message:{content:'A short explanation.'}}]}, {status:statusCode});
+  const content = calls.at(-1).body.messages[1].content === 'threshold'
+    ? 'A short explanation. Example: We crossed the threshold.\\nExample: Set a lower threshold.'
+    : 'A short explanation.';
+  return Response.json({choices:[{message:{content}}]}, {status:statusCode});
 };
 """)
     browser = playwright.chromium.launch_persistent_context(
