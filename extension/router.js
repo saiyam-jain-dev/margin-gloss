@@ -1,6 +1,12 @@
 export const defaultModel = 'nvidia/nemotron-3.5-lightning:free';
 
 const instructions = {
+  Page: [
+    'Explain the page to a reader who wants the essentials in plain English. Ignore menus, ads, and repeated page furniture.',
+    'Start with a short paragraph giving the main point and why it matters. Then give two to five short paragraphs with the most useful details in order.',
+    'For a guide, explain what to do, prerequisites and pitfalls. For other pages, preserve the main claims, supporting facts and caveats.',
+    'Separate paragraphs with blank lines. Skip headings, bullet symbols and filler. Use at most 220 words, fewer for short pages.'
+  ].join(' '),
   Define: [
     'Explain one word to a colleague reading software documentation or everyday English. Help them recognize when to use it.',
     'Write a single paragraph of 2 or 3 short sentences. Use simpler words than the selected word. Never define it with itself or a list of synonyms.',

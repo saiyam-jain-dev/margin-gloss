@@ -39,6 +39,34 @@ async function preparePage() {
   const status = await message('status').catch(() => null);
   render(status?.on === true);
 
+  const summarize = element('summarize');
+  summarize.disabled = false;
+  summarize.addEventListener('click', async () => {
+    summarize.disabled = true;
+    try {
+      if (!(await chrome.storage.local.get('key')).key) {
+        document.querySelector('#home details').open = true;
+        feedback.textContent = 'Add your key to summarize a page.';
+        key.focus();
+        return;
+      }
+      // Bind the request to this document so a navigation cannot substitute another page.
+      const [source] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id }, func: () => location.href
+      });
+      if (source.result !== tab.url) throw new Error();
+      const params = new URLSearchParams({ tab: tab.id, doc: source.documentId });
+      await chrome.windows.create({
+        url: chrome.runtime.getURL('summary.html?' + params), type: 'popup',
+        width: Math.min(720, screen.availWidth), height: Math.min(780, screen.availHeight)
+      });
+    } catch {
+      element('notice').textContent = 'Could not open a summary. Reopen Margin on a regular web page.';
+    } finally {
+      summarize.disabled = false;
+    }
+  });
+
   toggle.addEventListener('click', async () => {
     toggle.disabled = true;
     try {
@@ -85,7 +113,7 @@ async function prepareSettings() {
     try {
       await chrome.storage.local.set(value ? { key: value, model: id } : { model: id });
       showSettings(true, id);
-      feedback.textContent = 'Saved. You can close this popup.';
+      feedback.textContent = 'Saved. Close settings to return to this page.';
     } catch {
       feedback.textContent = 'Could not save your settings. Please try again.';
     }

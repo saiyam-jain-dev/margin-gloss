@@ -28,11 +28,13 @@
       <span class="track" aria-hidden="true"></span>
     </button>
     <p id="hint" role="status">Checking this page...</p>
+    <button id="summarize" disabled>Summarize this page</button>
+    <p id="notice">Sends page text to OpenRouter. Skip private pages.</p>
   </main>
   <details>
     <summary><span id="settings">Set up OpenRouter</span><span class="chevron"></span></summary>
     <form>
-      <p>46 terms work offline. For anything else, clicking the button sends your selection to OpenRouter and the model provider.</p>
+      <p>46 terms work offline. Other requests go to OpenRouter and the model provider.</p>
       <p>NVIDIA logs free requests. Skip private text and code.</p>
       <label for="key">OpenRouter API key</label>
       <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">

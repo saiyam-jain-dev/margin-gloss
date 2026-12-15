@@ -17,6 +17,7 @@ SHOTS = os.environ.get("MARGIN_SHOTS")
 URL = "https://openrouter.ai/guide"
 DOC = """
 <!doctype html>
+<title>Retrying a request</title>
 <style>
 body{padding:48px 56px;color:#293343;background:#fff;font:18px/1.65 "Segoe UI",sans-serif}
 main{max-width:670px;margin:auto}
@@ -30,7 +31,7 @@ aside{margin-top:260px}
 <p id="sentence">The client waits two seconds before it tries again.</p>
 <p>Set a <span id="other">threshold</span> to limit the number of attempts.</p>
 <code>const delay = retries * 1000</code>
-<aside><div contenteditable="true">editable</div><input value="private"></aside>
+<aside><div contenteditable="true">editable</div><input value="private"><textarea hidden>secret</textarea></aside>
 <article>""" + ("Each request has a unique ID. Reuse that ID for every retry. " * 150) + """Last instruction.</article>
 </main>"""
 
@@ -138,6 +139,31 @@ def run(context):
     popup.locator("#key").fill(os.environ["OPENROUTER_API_KEY"] if LIVE else "sk-or-test-only")
     popup.get_by_text("Save settings").click()
     expect(popup.get_by_role("status").last).to_contain_text("Saved.")
+    popup.locator("summary").click()
+    toggle(False)
+    submitted = []
+    def reply(route):
+        submitted.append(route.request.post_data_json["messages"][-1]["content"])
+        route.fulfill(json={"choices": [{"message": {"content": "Retry a request safely.\n\nReuse the same ID."}}]})
+    if not LIVE:
+        context.route("https://openrouter.ai/api/v1/chat/completions", reply)
+    with context.expect_page(timeout=8000) as opened:
+        popup.get_by_text("Summarize this page").click()
+    window = opened.value
+    expect(window.locator("footer")).to_be_visible(timeout=50000 if LIVE else 5000)
+    if not LIVE:
+        assert len(submitted) == 1
+        assert "Retrying a request" in submitted[0] and "Last instruction." in submitted[0]
+        assert not any(t in submitted[0] for t in ["private", "editable", "secret", URL])
+        expect(window.locator("article")).to_contain_text("Reuse the same ID.")
+        context.unroute("https://openrouter.ai/api/v1/chat/completions", reply)
+    if SHOTS:
+        shot("summary", window)
+    window.get_by_text("Close", exact=True).click()
+    open_toolbar()
+    expect(switch).not_to_be_checked()
+    toggle(True)
+    print("PASS one-time page summary with selection tools off")
     popup.goto("about:blank")
     tab.bring_to_front()
 
