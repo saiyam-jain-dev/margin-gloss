@@ -55,14 +55,13 @@ async function summarize() {
   document.getElementById('source').textContent = 'Page summary · ' + page.site;
   heading.textContent = page.title || page.site;
   paragraph('Summarizing the page in plain English...');
-  const settings = await chrome.storage.local.get(['key', 'model']);
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]);
-  const result = await explain({ action: 'Page', text: page.text }, settings, signal);
+  const result = await explain({ action: 'Page', text: page.text }, signal);
   if (result.error) return failure(result.error);
   article.replaceChildren();
   article.className = 'ready';
   result.answer.split(/\n+/).filter(line => line.trim()).forEach(paragraph);
-  footer.textContent = 'Summarized with OpenRouter. Check important details on the original page.';
+  footer.textContent = 'Summarized by Margin. Check important details on the original page.';
   footer.hidden = false;
 }
 

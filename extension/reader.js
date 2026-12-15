@@ -104,7 +104,7 @@
     position();
     function finish(result) {
       answer.textContent = result.error || result.answer;
-      footer.firstChild.textContent = result.local ? 'Built-in glossary' : result.error ? 'Margin' : 'OpenRouter';
+      footer.firstChild.textContent = result.local ? 'Built-in glossary' : result.error ? 'Margin' : 'Online';
       position();
     }
     if (text.length > 120000) return finish({ error: 'Select up to 120,000 characters at a time.' });

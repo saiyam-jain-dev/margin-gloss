@@ -1,12 +1,6 @@
-import { defaultModel } from './router.js';
-
 const element = id => document.getElementById(id);
 const toggle = element('toggle');
 const hint = element('hint');
-const key = element('key');
-const model = element('model');
-const feedback = element('feedback');
-let hasKey = false;
 let enabled = false;
 
 function render(on) {
@@ -44,12 +38,6 @@ async function preparePage() {
   summarize.addEventListener('click', async () => {
     summarize.disabled = true;
     try {
-      if (!(await chrome.storage.local.get('key')).key) {
-        document.querySelector('#home details').open = true;
-        feedback.textContent = 'Add your key to summarize a page.';
-        key.focus();
-        return;
-      }
       // Bind the request to this document so a navigation cannot substitute another page.
       const [source] = await chrome.scripting.executeScript({
         target: { tabId: tab.id }, func: () => location.href
@@ -85,45 +73,4 @@ async function preparePage() {
   });
 }
 
-function showSettings(saved, id) {
-  hasKey = saved;
-  key.value = '';
-  key.placeholder = saved ? 'Key saved. Paste to replace it' : 'Paste your key';
-  model.value = id || defaultModel;
-  element('remove').hidden = !saved;
-  element('settings').textContent = saved ? 'OpenRouter settings' : 'Set up OpenRouter';
-}
-
-async function prepareSettings() {
-  await chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
-  const saved = await chrome.storage.local.get(['key', 'model']);
-  showSettings(Boolean(saved.key), saved.model);
-  document.querySelector('form').addEventListener('submit', async event => {
-    event.preventDefault();
-    const value = key.value.trim();
-    const id = model.value.trim() || defaultModel;
-    if ((!value && !hasKey) || (value && !/^sk-or-[!-~]+$/.test(value))) {
-      feedback.textContent = 'Enter an OpenRouter key that starts with sk-or-.';
-      return key.focus();
-    }
-    if (!/^[\w.-]+\/[\w.:/-]+$/.test(id) || id.startsWith('sk-or-')) {
-      feedback.textContent = 'Use a model ID like ' + defaultModel;
-      return model.focus();
-    }
-    try {
-      await chrome.storage.local.set(value ? { key: value, model: id } : { model: id });
-      showSettings(true, id);
-      feedback.textContent = 'Saved. Close settings to return to this page.';
-    } catch {
-      feedback.textContent = 'Could not save your settings. Please try again.';
-    }
-  });
-  element('remove').addEventListener('click', async () => {
-    await chrome.storage.local.remove('key');
-    showSettings(false, model.value);
-    feedback.textContent = 'Key removed. The built-in glossary still works.';
-  });
-}
-
 preparePage().catch(unavailable);
-prepareSettings().catch(() => { feedback.textContent = 'Could not open local storage.'; });

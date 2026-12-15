@@ -9,12 +9,14 @@ import time
 
 from playwright.sync_api import sync_playwright, expect
 
-LIVE = "--live" in sys.argv
+LOCAL = "--local" in sys.argv
+LIVE = "--live" in sys.argv or LOCAL
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = os.environ.get("MARGIN_SHOTS")
 # Serve the sample locally at an already permitted origin. This lets a separate
 # popup tab exercise the unmodified manifest without a toolbar gesture.
-URL = "https://openrouter.ai/guide"
+BASE = "http://127.0.0.1:8976" if LOCAL else "https://www.saiyamjain.in"
+URL = BASE + "/guide"
 DOC = """
 <!doctype html>
 <title>Retrying a request</title>
@@ -122,31 +124,18 @@ def run(context):
     shot("definition", tab, clip={"x": 0, "y": 32, "width": 820, "height": 420})
     tab.keyboard.press("Escape")
     quiet()
-    drag("#sentence")
-    click("Explain")
-    wait_for("Open Margin in the toolbar and add your OpenRouter key for this selection.")
-    click("Close")
-    quiet()
-    print("PASS default off, double-click, glossary, Escape, drag and missing key")
     open_toolbar()
     expect(switch).to_be_checked()
     if SHOTS:
         popup.emulate_media(reduced_motion="reduce")
         popup.locator("body").screenshot(path=str(Path(SHOTS) / "popup.png"))
-    popup.locator("summary").click()
-    if SHOTS:
-        popup.locator("body").screenshot(path=str(Path(SHOTS) / "settings.png"))
-    popup.locator("#key").fill(os.environ["OPENROUTER_API_KEY"] if LIVE else "sk-or-test-only")
-    popup.get_by_text("Save settings").click()
-    expect(popup.get_by_role("status").last).to_contain_text("Saved.")
-    popup.locator("summary").click()
     toggle(False)
     submitted = []
     def reply(route):
-        submitted.append(route.request.post_data_json["messages"][-1]["content"])
-        route.fulfill(json={"choices": [{"message": {"content": "Retry a request safely.\n\nReuse the same ID."}}]})
+        submitted.append(route.request.post_data_json["text"])
+        route.fulfill(json={"answer": "Retry a request safely.\n\nReuse the same ID."})
     if not LIVE:
-        context.route("https://openrouter.ai/api/v1/chat/completions", reply)
+        context.route("https://www.saiyamjain.in/api/ai", reply)
     with context.expect_page(timeout=8000) as opened:
         popup.get_by_text("Summarize this page").click()
     window = opened.value
@@ -156,7 +145,7 @@ def run(context):
         assert "Retrying a request" in submitted[0] and "Last instruction." in submitted[0]
         assert not any(t in submitted[0] for t in ["private", "editable", "secret", URL])
         expect(window.locator("article")).to_contain_text("Reuse the same ID.")
-        context.unroute("https://openrouter.ai/api/v1/chat/completions", reply)
+        context.unroute("https://www.saiyamjain.in/api/ai", reply)
     if SHOTS:
         shot("summary", window)
     window.get_by_text("Close", exact=True).click()
@@ -172,7 +161,7 @@ def run(context):
 
     def ask(action, expected):
         click(action)
-        wait_for("OpenRouter", 32 if LIVE else 5)
+        wait_for("Online", 32 if LIVE else 5)
         if LIVE:
             answers = [n for n in names() if isinstance(n, str) and n not in DOC
                        and 30 < len(n) < 1800 and not n.startswith("Each request")]
@@ -181,10 +170,10 @@ def run(context):
         else:
             assert any(str(n).startswith("A short explanation.") for n in names())
             call = requests()[-1]
-            assert call["url"] == "https://openrouter.ai/api/v1/chat/completions"
-            assert call["body"]["messages"][1]["content"] == expected
+            assert call["url"] == "https://www.saiyamjain.in/api/ai"
+            assert call["body"]["text"] == expected
             assert URL not in json.dumps(call)
-            assert call["body"]["model"] == "nvidia/nemotron-3.5-lightning:free"
+            assert call["body"] == {"project":"margin", "action":action, "text": expected}
         click("Close")
 
     tab.locator("#other").dblclick()
@@ -212,7 +201,7 @@ def run(context):
         worker.evaluate("globalThis.statusCode = 429")
         drag("#sentence")
         click("Explain")
-        wait_for("OpenRouter hit a rate limit. Wait a minute and try again.")
+        wait_for("Too many requests. Wait a minute and try again.")
         click("Close")
         worker.evaluate("globalThis.statusCode = 200")
         tab.locator("#other").dblclick()
@@ -249,9 +238,6 @@ def run(context):
     toggle(False)
     tab.locator("#word").dblclick()
     quiet()
-    popup.locator("summary").click()
-    popup.get_by_text("Remove key").click()
-    expect(popup.get_by_text("Key removed.", exact=False)).to_be_visible()
     open_toolbar()
     expect(switch).not_to_be_checked()
     popup.get_by_text("Word history", exact=True).click()
@@ -283,12 +269,16 @@ def run(context):
         assert len(requests()) == 4
     print("PASS offline history, deduplication, examples, search, removal and clear")
     assert not errors, errors
-    print("PASS inline off, route change, reload, toolbar off and key removal")
+    print("PASS inline off, route change, reload, toolbar off and no account setup")
 
 
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as playwright:
     ext = Path(temp) / "extension"
     shutil.copytree(ROOT / "extension", ext)
+    if LOCAL:
+        for filename in ("manifest.json", "router.js"):
+            path = ext / filename
+            path.write_text(path.read_text(encoding="utf-8").replace("https://www.saiyamjain.in", BASE), encoding="utf-8")
     if not LIVE:
         with (ext / "worker.js").open("a", encoding="utf-8") as js:
             js.write("""
@@ -296,10 +286,10 @@ globalThis.calls = [];
 globalThis.statusCode = 200;
 globalThis.fetch = async (url, options) => {
   calls.push({url, body: JSON.parse(options.body)});
-  const content = calls.at(-1).body.messages[1].content === 'threshold'
+  const content = calls.at(-1).body.text === 'threshold'
     ? 'A short explanation. Example: We crossed the threshold.\\nExample: Set a lower threshold.'
     : 'A short explanation.';
-  return Response.json({choices:[{message:{content}}]}, {status:statusCode});
+  return Response.json({answer:content}, {status:statusCode});
 };
 """)
     browser = playwright.chromium.launch_persistent_context(

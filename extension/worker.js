@@ -4,6 +4,10 @@ import { examples } from './examples.js';
 
 chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local.remove(['key', 'model']);
+});
+
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'margin-selection' || port.sender?.frameId !== 0 ||
       !port.sender.tab || !/^https?:/.test(port.sender.url)) return;
@@ -14,13 +18,12 @@ chrome.runtime.onConnect.addListener(port => {
     port.onMessage.removeListener(respond);
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(26000)]);
     try {
-      const settings = await chrome.storage.local.get(['key', 'model']);
       const word = request.action === 'Define' && request.text.toLowerCase();
       let result;
       if (word && Object.hasOwn(glossary, word)) {
         result = { answer: glossary[word], local: true };
       } else {
-        result = await explain(request, settings, signal);
+        result = await explain(request, signal);
       }
       if (word && result.answer && !controller.signal.aborted && !port.sender.tab.incognito) {
         const [meaning, ...uses] = result.answer.split(/\s+(?:[-*]\s*)?example(?:\s*\d+)?\s*:\s*/i);

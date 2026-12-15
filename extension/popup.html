@@ -29,25 +29,8 @@
     </button>
     <p id="hint" role="status">Checking this page...</p>
     <button id="summarize" disabled>Summarize this page</button>
-    <p id="notice">Sends page text to OpenRouter. Skip private pages.</p>
+    <p id="notice">Online requests go through Margin to OpenRouter. Skip private text and pages.</p>
   </main>
-  <details>
-    <summary><span id="settings">Set up OpenRouter</span><span class="chevron"></span></summary>
-    <form>
-      <p>46 terms work offline. Other requests go to OpenRouter and the model provider.</p>
-      <p>NVIDIA logs free requests. Skip private text and code.</p>
-      <label for="key">OpenRouter API key</label>
-      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-      <div class="aside"><span>Saved in this Chrome profile</span><a href="https://openrouter.ai/settings/keys" rel="noopener noreferrer" target="_blank">Get a key</a></div>
-      <label for="model">Model ID</label>
-      <input id="model" autocomplete="off" spellcheck="false" maxlength="180">
-      <div class="actions">
-        <button type="submit">Save settings</button>
-        <button type="button" id="remove" hidden>Remove key</button>
-      </div>
-      <p id="feedback" role="status"></p>
-    </form>
-  </details>
   </div>
 </body>
 </html>

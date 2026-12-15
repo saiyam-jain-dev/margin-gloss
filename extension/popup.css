@@ -73,4 +73,4 @@ blockquote { border-left: 3px solid var(--mark); margin: 12px 0; padding-left: 1
 #summarize { justify-content: center; margin: 16px 0 4px; height: 40px; width: 100%; background: var(--green); color: var(--paper) }
 #summarize:enabled:hover { opacity: .92 }
 #notice { font-size: 12px; line-height: 16px }
-body:has(#home details[open]) #home main { display: none }
+#notice { margin-bottom: 16px }
