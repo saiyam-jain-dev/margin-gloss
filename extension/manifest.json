@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Margin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minimum_chrome_version": "120",
   "description": "Select a word, a block of code or a long passage for a plain English explanation. Turn it on one page at a time.",
   "icons": {
