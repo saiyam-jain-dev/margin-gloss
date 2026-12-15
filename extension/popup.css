@@ -1,0 +1,58 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light dark;
+  --paper: #fffefa;
+  --ink: #212923;
+  --mid: #555e56;
+  --line: #e1e4dc;
+  --mark: #ffe39b;
+  --green: #17634c;
+  --field: #f7f7f2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #202421;
+    --ink: #f7f6ec;
+    --mid: #bdc6bc;
+    --line: #393f39;
+    --mark: #755e26;
+    --green: #8fe1bb;
+    --field: #2a302b;
+  }
+}
+body { width: 340px; margin: 0; padding: 20px 20px 4px; background: var(--paper); color: var(--ink); font: 14px/20px "Segoe UI", system-ui, sans-serif }
+header, button, summary, .aside, .actions { display: flex; align-items: center; gap: 8px }
+h1 { margin: 0; font: 26px/32px Georgia, serif; letter-spacing: -.6px }
+button, input { color: inherit; font: inherit; border-radius: 8px; border: 0; padding: 0; background: none }
+button, summary { cursor: pointer; font-weight: 600 }
+button:disabled { opacity: .6; cursor: default }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px }
+#toggle, summary, .aside { justify-content: space-between }
+#toggle { margin: 20px 0 12px; width: 100%; text-align: left }
+strong { font: 600 16px/24px "Segoe UI", system-ui, sans-serif }
+small { display: block; color: var(--mid); font: 13px/20px "Segoe UI", system-ui, sans-serif; max-width: 236px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.track { width: 44px; height: 24px; padding: 3px; border-radius: 12px; background: #797f79; transition: background-color .16s ease-out }
+.track::after { content: ""; display: block; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .16s ease-out }
+[aria-checked=true] .track { background: #197659 }
+[aria-checked=true] .track::after { transform: translateX(20px) }
+#toggle:enabled:hover .track { filter: brightness(1.12) }
+p { margin: 0; color: var(--mid); text-wrap: pretty }
+p + p { margin-top: 8px }
+mark { background: linear-gradient(transparent 56%, var(--mark) 56%); color: var(--ink) }
+details { border-top: 1px solid var(--line); margin-top: 16px }
+summary { color: var(--green); list-style: none; height: 44px; font-size: 13px }
+.chevron { display: block; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+[open] .chevron { transform: rotate(225deg) }
+form { padding: 0 0 12px; font-size: 13px; line-height: 18px }
+label { display: block; margin: 16px 0 4px; font-weight: 600 }
+input { width: 100%; border: 1px solid var(--line); background: var(--field); padding: 8px; font: 13px/18px Consolas, monospace }
+.aside { margin-top: 4px; font-size: 12px; color: var(--mid) }
+a { color: var(--green); text-underline-offset: 2px }
+.actions { margin-top: 16px; gap: 16px }
+[type=submit] { padding: 8px 12px; background: var(--green); color: var(--paper) }
+[type=submit]:hover { opacity: .9 }
+#remove { color: var(--mid) }
+#remove:hover, summary:hover span:first-child { text-decoration: underline; text-underline-offset: 3px }
+[hidden], :empty#feedback { display: none }
+#feedback { margin-top: 8px }
+@media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none } }
